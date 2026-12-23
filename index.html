@@ -6,81 +6,110 @@
 <meta name="theme-color" content="#11101b">
 <title>Анастасия — личный ИИ</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #11101b;
-  color: #f5f0ff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+*{box-sizing:border-box}
+body{
+  margin:0;background:#11101b;color:#f5efff;
+  font-family:Arial,sans-serif;height:100dvh;
+  display:flex;flex-direction:column
 }
-header {
-  padding: 22px;
-  border-bottom: 1px solid #393149;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+header{
+  padding:16px 18px;border-bottom:1px solid #393047;
+  display:flex;align-items:center;gap:12px
 }
-.avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg,#a855f7,#5427a5);
-  display: grid;
-  place-items: center;
-  font-size: 23px;
+.avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,#bd4cff,#6524c8);
+  display:grid;place-items:center;font-size:26px
 }
-header h2 { margin: 0; font-size: 19px; }
-header small { color: #b6a8cc; }
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 20px;
-  text-align: center;
+header strong{font-size:20px}
+header small{display:block;color:#b9adc9;margin-top:4px}
+#messages{
+  flex:1;overflow-y:auto;padding:20px 14px;
+  display:flex;flex-direction:column;gap:14px
 }
-main .heart { font-size: 43px; }
-h1 { font-size: 29px; margin: 15px 0 8px; }
-p { color: #bdb1cc; line-height: 1.6; }
-.status {
-  margin-top: 20px;
-  padding: 10px 16px;
-  border: 1px solid #57416e;
-  border-radius: 30px;
-  color: #d7b8ff;
-  font-size: 13px;
+.message{
+  max-width:85%;padding:13px 15px;border-radius:18px;
+  line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere
 }
-footer {
-  padding: 16px;
-  color: #81758e;
-  text-align: center;
-  font-size: 12px;
+.bot{background:#282235;align-self:flex-start;border-bottom-left-radius:5px}
+.user{background:#7137b8;align-self:flex-end;border-bottom-right-radius:5px}
+.welcome{text-align:center;color:#c5b7d5;margin:auto 10px}
+.welcome .heart{font-size:48px}
+.welcome h2{color:#fff;font-size:27px}
+form{
+  display:flex;gap:9px;padding:12px;
+  border-top:1px solid #393047;background:#171421
 }
+input{
+  flex:1;min-width:0;background:#282235;color:white;
+  border:1px solid #514363;border-radius:24px;
+  padding:14px;font-size:16px;outline:none
+}
+button{
+  border:0;border-radius:50%;width:48px;height:48px;
+  background:#963de0;color:white;font-size:22px
+}
+.note{text-align:center;color:#82768f;font-size:11px;padding:0 10px 8px}
 </style>
 </head>
 <body>
 <header>
   <div class="avatar">А</div>
-  <div>
-    <h2>Анастасия</h2>
-    <small>Твой личный ИИ-помощник</small>
-  </div>
+  <div><strong>Анастасия</strong><small>Твой личный ИИ-помощник</small></div>
 </header>
 
-<main>
-  <div class="heart">💜</div>
-  <h1>Привет!</h1>
-  <p>Я Анастасия.<br>
-  Здесь начинается наша новая история.</p>
-  <div class="status">✦ Проект создаётся ✦</div>
+<main id="messages">
+  <div class="welcome" id="welcome">
+    <div class="heart">💜</div>
+    <h2>Привет!</h2>
+    Здесь начинается наша новая история.
+  </div>
 </main>
 
-<footer>
-  Личный проект · Версия 0.1
-</footer>
+<div class="note">Переписка сохраняется на этом устройстве</div>
+
+<form id="chatForm">
+  <input id="messageInput" placeholder="Напиши мне..." autocomplete="off">
+  <button type="submit">➤</button>
+</form>
+
+<script>
+const messages = document.getElementById("messages");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const welcome = document.getElementById("welcome");
+
+let history = [];
+try {
+  history = JSON.parse(localStorage.getItem("anastasia_chat") || "[]");
+} catch(e) {
+  history = [];
+}
+
+function addMessage(text, who, save=true) {
+  if(welcome) welcome.remove();
+  const item = document.createElement("div");
+  item.className = "message " + who;
+  item.textContent = text;
+  messages.appendChild(item);
+  messages.scrollTop = messages.scrollHeight;
+
+  if(save) {
+    history.push({text, who});
+    localStorage.setItem("anastasia_chat", JSON.stringify(history));
+  }
+}
+
+history.forEach(m => addMessage(m.text, m.who, false));
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const text = input.value.trim();
+  if(!text) return;
+  addMessage(text, "user");
+  input.value = "";
+  addMessage("Я пока учусь отвечать самостоятельно. Скоро мы подключим настоящую ИИ-модель. 💜", "bot");
+});
+</script>
 </body>
 </html>
